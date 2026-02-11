@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧸 teddy day + promise day · heart trail</title>
+    <!-- single file – normal cursor, only hearts follow, ONLY the 5 GIFs you picked (exact Tenor embeds) -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* cursor is NORMAL – visible default arrow */
+            cursor: auto;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fff5f7 0%, #ffe9ef 100%);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+            color: #4a2e35;
+        }
+
+        /* soft teddy texture */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: radial-gradient(circle at 20% 30%, rgba(255, 200, 210, 0.2) 8px, transparent 8px), 
+                              radial-gradient(circle at 80% 70%, rgba(255, 180, 190, 0.15) 10px, transparent 10px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 5;
+            background: rgba(255, 245, 245, 0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 48px 48px 32px 32px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 20px 40px rgba(210, 110, 120, 0.15), 0 4px 12px rgba(255, 200, 200, 0.4);
+            border: 2px solid #ffc2c9;
+        }
+
+        .day-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .day-badge {
+            background: #ffe3e8;
+            padding: 0.8rem 2rem;
+            border-radius: 100px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            box-shadow: 0 6px 0 #d88c9a, 0 10px 20px #ffd9e0;
+            color: #631c2b;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 3px solid white;
+        }
+
+        .dedication {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #944e5c;
+            margin-top: 0.25rem;
+            margin-bottom: 1rem;
+            font-style: italic;
+            background: #fff0f2d6;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            backdrop-filter: blur(2px);
+            border: 1px dashed #f7a5b3;
+            font-weight: 500;
+        }
+
+        .heart-divider {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            margin: 1rem 0 1.8rem 0;
+            color: #e57385;
+            font-size: 1.8rem;
+        }
+
+        /* ----- YOUR EXACT 5 GIF EMBEDS – beautifully styled ----- */
+        .gif-parade {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 2rem 1.8rem;
+            margin: 2.5rem 0 1.5rem;
+        }
+
+        .gif-card {
+            flex: 0 1 280px;              /* comfortable width for Tenor embeds */
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(6px);
+            border-radius: 36px;
+            padding: 1.5rem 1rem 1.2rem;
+            box-shadow: 0 12px 0 #cf8a95, 0 18px 30px #e8b4bc;
+            border: 4px solid white;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gif-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 0 #b86b79, 0 25px 35px #dba1aa;
+        }
+
+        /* style the Tenor embed container inside card */
+        .tenor-gif-embed {
+            width: 100%;
+            border-radius: 24px;
+            border: 4px solid #ffe9ec;
+            background: #fbd0d6;
+            box-shadow: inset 0 0 0 1px white;
+            overflow: hidden;             /* respects border-radius */
+        }
+
+        /* remove any default link styling inside embed – they still work but look clean */
+        .gif-card a {
+            text-decoration: none;
+            color: transparent;
+            font-size: 0;               /* hide tiny attribution text, but iframe remains */
+        }
+
+        /* optional subtle caption – purely decorative, no names */
+        .gif-caption {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #712e3c;
+            background: #ffe7ea;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            border: 2px solid white;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;        /* click goes through to embed if needed */
+        }
+
+        .promise-note {
+            background: #ffe0e4c9;
+            padding: 1.8rem 1.5rem;
+            border-radius: 48px 48px 28px 28px;
+            margin-top: 2.8rem;
+            border: 3px solid white;
+            box-shadow: inset 0 -2px 0 #f6b0b0;
+            font-size: 1.5rem;
+            text-align: center;
+            color: #48282e;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+            word-break: break-word;
+        }
+
+        .floating-teddy {
+            font-size: 2rem;
+            display: inline-block;
+            animation: float 4s infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* ---- HEART AFTERIMAGE TRAIL – only hearts, smooth, cursor VISIBLE ---- */
+        .heart-trail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 2rem;
+            user-select: none;
+            white-space: nowrap;
+            filter: drop-shadow(0 4px 8px rgba(255, 80, 120, 0.25));
+            animation: heartFloat 0.9s ease-out forwards;
+            transform-origin: center;
+            color: #ff3366;
+            text-shadow: 0 0 6px #ffe0e5, 0 0 12px #ffb3c6;
+            will-change: transform, opacity;
+        }
+
+        @keyframes heartFloat {
+            0% {
+                opacity: 1;
+                transform: scale(0.7) translateY(0) rotate(0deg);
+            }
+            70% {
+                opacity: 0.6;
+                transform: scale(1.1) translateY(-22px) rotate(10deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.4) translateY(-48px) rotate(18deg);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .main-wrapper { padding: 1.8rem 1rem; }
+            .day-badge { font-size: 1.2rem; padding: 0.6rem 1.2rem; }
+            .gif-card { flex: 0 1 240px; }
+            .promise-note { font-size: 1.2rem; }
+            .heart-trail { font-size: 1.8rem; }
+        }
+
+        /* no forced hidden cursor anywhere */
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        
+        <div class="day-header">
+            <div class="day-badge">
+                <span>🧸</span> TEDDY DAY <span>🧸</span>
+            </div>
+            <div class="day-badge">
+                <span>🤍</span> PROMISE DAY <span>🤍</span>
+            </div>
+        </div>
+
+        <div class="dedication">
+            ⋆｡°✩ for my dearest girlfriend ✩°｡⋆
+        </div>
+
+        <div class="heart-divider">
+            <span>💗</span> <span>💖</span> <span>💘</span> <span>💕</span> <span>💞</span>
+        </div>
+
+        <!-- 🚫 NO "BUBU DUDU" HEADING – ONLY YOUR 5 EXACT TENOR GIF EMBEDS, NO NAMES -->
+        <div class="gif-parade">
+            
+            <!-- 1. Bubu in pink dinosaur costume (your first embed) -->
+            <div class="gif-card">
+                <div class="tenor-gif-embed" data-postid="2078247605031730811" data-share-method="host" data-aspect-ratio="1" data-width="100%">
+                    <a href="https://tenor.com/view/bubu-and-dudu-bubu-dudu-cute-bubu-dudu-bubu-angry-gif-2078247605031730811">Bubu And Dudu Bubu Dudu Cute Sticker</a> from <a href="https://tenor.com/search/bubu+and+dudu-stickers">Bubu And Dudu Stickers</a>
+                </div>
+                <span class="gif-caption">💗 dino cutie</span>
+            </div>
+            
+            <!-- 2. Tonibear bear (your second embed) -->
+            <div class="gif-card">
+                <div class="tenor-gif-embed" data-postid="4663083431270454438" data-share-method="host" data-aspect-ratio="0.923077" data-width="100%">
+                    <a href="https://tenor.com/view/tonibear-bear-bhalu-karadi-bubu-gif-4663083431270454438">Tonibear Bhalu Sticker</a> from <a href="https://tenor.com/search/tonibear-stickers">Tonibear Stickers</a>
+                </div>
+                <span class="gif-caption">🧸 Fukrr ji</span>
+            </div>
+            
+            <!-- 3. Dudu Bubu ride bike (your third embed) -->
+            <div class="gif-card">
+                <div class="tenor-gif-embed" data-postid="9923333590499514668" data-share-method="host" data-aspect-ratio="1.10667" data-width="100%">
+                    <a href="https://tenor.com/view/dudu-bubu-ride-bike-ride-gif-9923333590499514668">Dudu Bubu Ride Sticker</a> from <a href="https://tenor.com/search/dudu+bubu-stickers">Dudu Bubu Stickers</a>
+                </div>
+                <span class="gif-caption">🛵 bike date</span>
+            </div>
+            
+            <!-- 4. Cute sticker (your fourth embed) -->
+            <div class="gif-card">
+                <div class="tenor-gif-embed" data-postid="502521302726410722" data-share-method="host" data-aspect-ratio="1" data-width="100%">
+                    <a href="https://tenor.com/view/cute-gif-502521302726410722">Cute Sticker</a> from <a href="https://tenor.com/search/cute-stickers">Cute Stickers</a>
+                </div>
+                <span class="gif-caption">🌸 Usss</span>
+            </div>
+            
+            <!-- 5. Bubu Dudu sseeyall (your fifth embed) -->
+            <div class="gif-card">
+                <div class="tenor-gif-embed" data-postid="7688468466204916573" data-share-method="host" data-aspect-ratio="1.05882" data-width="100%">
+                    <a href="https://tenor.com/view/bubu-dudu-sseeyall-gif-7688468466204916573">Bubu Dudu Sseeyall Sticker</a> from <a href="https://tenor.com/search/bubu+dudu-stickers">Bubu Dudu Stickers</a>
+                </div>
+                <span class="gif-caption">✨ ssee yaa...</span>
+            </div>
+        </div>
+
+        <!-- Tenor embed script – loads all the GIFs above, placed once -->
+        <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+
+        <div class="promise-note">
+            <span class="floating-teddy">🧸</span>  
+            <i>happy teddy day & promise day, my love</i>  
+            <span class="floating-teddy">🧸</span> 
+            <br>
+            <!-- 💌 no bear names, just pure promise -->
+            <span style="display: block; margin-top: 0.8rem; font-size: 1.2rem; background: #ffd9df; padding: 0.5rem 1rem; border-radius: 60px; border: 2px solid white; color: #562b33;">
+            💌 Seeing you makes me smile 💌
+            </span>
+            <div style="margin-top: 1rem; font-size: 1.6rem; letter-spacing: 12px;">
+            ❤️🧡💛💚💙💜
+            </div>
+        </div>
+
+        <!-- no footer with names, just love -->
+        
+    </div> <!-- end main-wrapper -->
+
+    <!-- OPTIMIZED HEART TRAIL – ONLY HEARTS, SMOOTH, CURSOR VISIBLE -->
+    <script>
+        (function() {
+            "use strict";
+
+            // 💘 ONLY HEART EMOJIS – no other symbols
+            const heartEmojis = ['💕'];
+            
+            let lastFrameTime = 0;
+            const HEART_FRAME_INTERVAL = 40;
+            const MAX_HEARTS = 30;
+            
+            let lastX = 0, lastY = 0;
+            let frameRequest;
+
+            function createHeart(x, y) {
+                const now = performance.now();
+                if (now - lastFrameTime < HEART_FRAME_INTERVAL) return;
+                lastFrameTime = now;
+
+                const symbol = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                
+                const heart = document.createElement('div');
+                heart.className = 'heart-trail';
+                
+                heart.style.left = (x + (Math.random() - 0.5) * 18) + 'px';
+                heart.style.top = (y + (Math.random() - 0.7) * 14) + 'px';
+                
+                const size = 1.6 + Math.random() * 0.9;
+                heart.style.fontSize = size + 'rem';
+                heart.style.transform = `rotate(${Math.random() * 24 - 12}deg)`;
+                
+                const hue = 330 + Math.floor(Math.random() * 25);
+                heart.style.color = `hsl(${hue}, 80%, 68%)`;
+                heart.style.textShadow = `0 0 8px hsl(${hue}, 85%, 85%), 0 0 16px white`;
+                
+                heart.textContent = symbol;
+                
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    if (heart.parentNode) heart.remove();
+                }, 850);
+                
+                const hearts = document.querySelectorAll('.heart-trail');
+                if (hearts.length > MAX_HEARTS) {
+                    for (let i = 0; i < hearts.length - MAX_HEARTS; i++) {
+                        if (hearts[i]?.parentNode) hearts[i].remove();
+                    }
+                }
+            }
+
+            function onMouseMove(e) {
+                lastX = e.clientX;
+                lastY = e.clientY;
+                
+                if (!frameRequest) {
+                    frameRequest = requestAnimationFrame(() => {
+                        createHeart(lastX, lastY);
+                        frameRequest = null;
+                    });
+                }
+            }
+
+            function onTouchMove(e) {
+                if (e.touches.length) {
+                    const touch = e.touches[0];
+                    lastX = touch.clientX;
+                    lastY = touch.clientY;
+                    
+                    if (!frameRequest) {
+                        frameRequest = requestAnimationFrame(() => {
+                            createHeart(lastX, lastY);
+                            frameRequest = null;
+                        });
+                    }
+                }
+            }
+
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('touchmove', onTouchMove, { passive: false });
+            
+            document.addEventListener('click', function(e) {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        createHeart(e.clientX + (Math.random()-0.5)*30, e.clientY + (Math.random()-0.5)*30);
+                    }, i * 25);
+                }
+            });
+
+            window.addEventListener('load', function() {
+                setTimeout(() => {
+                    const cx = window.innerWidth / 2;
+                    const cy = window.innerHeight / 3;
+                    for (let i = 0; i < 10; i++) {
+                        setTimeout(() => {
+                            createHeart(cx + (Math.random()-0.5)*180, cy + (Math.random()-0.5)*90);
+                        }, i * 40);
+                    }
+                }, 200);
+            });
+
+        })();
+    </script>
+
+    <!-- subtle hint – hearts only -->
+    <div style="position: fixed; bottom: 10px; right: 20px; opacity: 0.3; pointer-events: none; z-index: 999; color: #b95b6b; font-size: 0.8rem;">
+        <span>❤️ hearts follow you ❤️</span>
+    </div>
+
+    <!-- ✨🎵 ONLY ADDITION – song.mp3 autoplay when page loads (hidden, nothing else changed) 🎵✨ -->
+   <audio id="player" src="song11.mp3" preload="auto"></audio>
+
+    <script>
+        function playAudio() {
+            const audio = document.getElementById('player');
+            audio.play().catch(e => console.log(e));
+        }
+        document.body.addEventListener('click', playAudio, { once: true });
+    </script>
+</body>
+</html>
